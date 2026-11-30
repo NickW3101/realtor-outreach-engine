@@ -23,7 +23,7 @@ It ships with synthetic data, automated tests, and a browser demo. The original 
 
 ## How this was built
 
-Nick wrote the rules, specs, and acceptance tests, and used Claude Code to implement them.
+I wrote the rules, specs, and acceptance tests, and directed Claude Code to implement them.
 
 | Stage | What it does | Code |
 |---|---|---|
@@ -129,5 +129,5 @@ tests/           pytest suite: unit, end-to-end, CLI, JS parity, reproducibility
 
 ## Honest status
 
-The method ran in production in 2026; [docs/METHOD.md](docs/METHOD.md) is the sanitized method. **This repository's code is a rebuild written November 27, 2026.** It is not the original scripts, which embed real agents' data. Scoring curve shapes are this implementation's documented, configurable choices. All data here is synthetic.
+The original outreach method more than doubled Broker Open RSVPs (29 to 62) over one weekend; [docs/METHOD.md](docs/METHOD.md) is the sanitized method. **This repository's code is a rebuild written November 27, 2026.** It is not the original scripts, which embed real agents' data. Scoring curve shapes are this implementation's documented, configurable choices. All data here is synthetic.
 
