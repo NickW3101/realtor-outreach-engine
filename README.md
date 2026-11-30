@@ -103,7 +103,7 @@ CALL FIRST (top 5):
    39.59  Yael Jansen          Bluebonnet Partners Real Estate      3 closings
    38.77  Parker Garrison      Mesa Verde Realtors                  5 closings
 
-REVERSE-PROSPECTING OPENER #1: Hi Wren, this is Casey Brooks at Sample Creek. You brought the buyer to 7887 Quail Run Trl not long ago, so you know this area. I have move-in-ready homes there now and would love to get your buyers through this weekend. Can I send you the short list?
+REVERSE-PROSPECTING OPENER #1: Hi Wren, this is Casey Brooks at Sample Creek. You brought the buyer to 7887 Quail Run Trl in May 2026, so you know this area. I have move-in-ready homes there now and would love to get your buyers through this weekend. Can I send you the short list?
 
 wrote results/report.html and CSV tabs
 ```
@@ -123,7 +123,7 @@ tests/           pytest suite: unit, end-to-end, CLI, JS parity, reproducibility
 ## Design decisions worth stealing
 
 - **The front tab is peer notes, not a tutorial.** "Call down this list, top to bottom. That is all." The analysis lives in its own tab, where it helps instead of lecturing.
-- **The first sentence is earned.** "You brought the buyer to 1202 Sample Creek Dr not long ago, so you know this area" beats any pitch.
+- **The first sentence is earned.** "You brought the buyer to 7887 Quail Run Trl in May 2026, so you know this area" beats any pitch.
 - **Compliance is a column, not a memo.** Suppression travels with the data, and the query guard runs before the pull.
 - **Judgment calls go to a human.** Conflicting snapshots are flagged, not silently resolved.
 

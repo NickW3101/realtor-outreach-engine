@@ -125,8 +125,11 @@
     var first = a.name.split(" ")[0];
     var repFirst = String(rep || "").trim().split(" ")[0] || "";
     var hello = (repFirst && first.toLowerCase() === repFirst.toLowerCase()) ? a.name : first;
-    return "Hi " + hello + ", this is " + rep + " at " + community + ". You brought the buyer to " + address(a.latest) +
-      " not long ago, so you know this area. " + offer + " Can I send you the short list?";
+    var when = a.latestDate ? MONTHS[a.latestDate.getUTCMonth()] + " " + a.latestDate.getUTCFullYear() : "";
+    var brought = "You brought the buyer to " + address(a.latest);
+    if (when) brought += " in " + when;
+    return "Hi " + hello + ", this is " + rep + " at " + community + ". " + brought +
+      ", so you know this area. " + offer + " Can I send you the short list?";
   }
   var api = { parseCSV: parseCSV, prospect: prospect, why: why, opener: opener, fmtPhone: fmtPhone, address: address };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.Engine = api;
