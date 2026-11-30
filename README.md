@@ -99,7 +99,7 @@ CALL FIRST (top 5):
    39.59  Yael Jansen          Bluebonnet Partners Real Estate      3 closings
    38.77  Parker Garrison      Mesa Verde Realtors                  5 closings
 
-OPENER #1: Hi Wren, this is Taylor Brooks at Sample Creek. You brought the buyer to 7887 Quail Run Trl not long ago, so you know this area. I have move-in-ready homes there now and would love to get your buyers through this weekend. Can I send you the short list?
+REVERSE-PROSPECTING OPENER #1: Hi Wren, this is Taylor Brooks at Sample Creek. You brought the buyer to 7887 Quail Run Trl not long ago, so you know this area. I have move-in-ready homes there now and would love to get your buyers through this weekend. Can I send you the short list?
 
 wrote results/report.html and CSV tabs
 ```

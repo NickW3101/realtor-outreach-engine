@@ -19,6 +19,7 @@ th{background:#f3f6f8;position:sticky;top:0}.t1{color:#fff;background:var(--acc)
 .controls{display:grid;grid-template-columns:1fr 1fr 2fr;gap:10px}@media(max-width:820px){.controls{grid-template-columns:1fr}}
 input[type=text]{width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit}
 button,.file{font:inherit;border:0;border-radius:8px;padding:8px 14px;background:var(--acc);color:#fff;cursor:pointer;margin:10px 8px 0 0;display:inline-block}
+button:disabled{opacity:.5;cursor:not-allowed}
 button.alt,.file{background:#e7edf2;color:var(--ink)}.file input{display:none}
 .chips span{display:inline-block;background:#eef3f7;border-radius:99px;padding:2px 10px;margin:4px 6px 0 0;font-size:12.5px}
 .say{color:#0b3d2e;font-style:italic}.scroll{max-height:560px;overflow:auto;border:1px solid var(--line);border-radius:8px}
@@ -37,7 +38,7 @@ footer{max-width:1120px;margin:auto;padding:10px 20px 40px;color:var(--mut);font
 <h2>1. Every list version into one verified roster</h2>
 <p class="sub">Two CRM header dialects, an old outreach list and two overlapping MLS closing exports are merged with union-find entity resolution. The numbers below are real pipeline output (<span class="mono">python -m outreach run</span>) on the <b>synthetic</b> sample.</p>
 <div class="funnel" id="funnel"></div>
-<table id="cf"></table>
+<div style="overflow-x:auto"><table id="cf"></table></div>
 <p class="note">Ranking = closings × recency × distance to the community × price fit. Anyone who replied STOP is flagged on every tab and held out of Call First.</p>
 </section>
 
@@ -49,7 +50,7 @@ footer{max-width:1120px;margin:auto;padding:10px 20px 40px;color:var(--mut);font
  <div><div class="note">Your name</div><input type="text" id="rep"></div>
  <div><div class="note">Offer line</div><input type="text" id="offer"></div>
 </div>
-<button id="run">Rank agents</button><label class="file">Use my CSV<input type="file" id="file" accept=".csv,text/csv"></label><button class="alt" id="dl">Download call sheet (CSV)</button>
+<button id="run">Rank agents</button><label class="file">Use my CSV<input type="file" id="file" accept=".csv,text/csv"></label><button class="alt" id="dl">Download call sheet (CSV)</button><span id="dlmsg" class="note" aria-live="polite"></span>
 <div class="chips" id="pstats"></div>
 <div class="scroll"><table id="sheet"></table></div>
 </section>
@@ -82,10 +83,12 @@ function run(){
   $("pstats").innerHTML=["<span><b>"+r.stats.rows+"</b> rows</span>","<span><b>"+r.stats.unique_closings+"</b> unique closings</span>","<span><b>"+r.stats.non_mls_excluded+"</b> non-MLS excluded</span>","<span><b>"+r.stats.agents+"</b> buyer's agents</span>","<span>Tier 1: <b>"+(t.tier_1||0)+"</b> · Tier 2: <b>"+(t.tier_2||0)+"</b> · Tier 3: <b>"+(t.tier_3||0)+"</b></span>"].join("");
   last=r.agents.map(function(a,i){return {"#":i+1,"Tier":a.tier,"Name":a.name,"Office":a.office,"Phone":Engine.fmtPhone(a.phone),"Email":a.email,"Warm list":a.warm?"yes":"","Why you are calling":Engine.why(a,c),"Talk track / text opener":Engine.opener(a,rep,c,off),"Called?":"","What happened":""};});
   $("sheet").innerHTML="<thead><tr><th>#</th><th>Tier</th><th>Agent</th><th>Why you are calling</th><th>Talk track / text opener</th></tr></thead><tbody>"+last.map(function(x){return "<tr><td>"+x["#"]+"</td><td><span class='t"+x.Tier+"'>T"+x.Tier+"</span></td><td><b>"+esc(x.Name)+"</b>"+(x["Warm list"]?" ★":"")+"<br><span class='note'>"+esc(x.Office)+"<br>"+esc(x.Phone)+"</span></td><td>"+esc(x["Why you are calling"])+"</td><td class='say'>"+esc(x["Talk track / text opener"])+"</td></tr>";}).join("")+"</tbody>";
+  $("dl").disabled=!last||!last.length;
+  $("dlmsg").textContent=(!last||!last.length)?"No agents to export.":"";
 }
 $("run").onclick=run;
 $("file").onchange=function(e){var f=e.target.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){rows=Engine.parseCSV(rd.result);run();};rd.readAsText(f);};
-$("dl").onclick=function(){if(!last.length)run();var cols=Object.keys(last[0]);var csv=[cols.join(",")].concat(last.map(function(r){return cols.map(function(c){var v=String(r[c]);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(",");})).join("\n");var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="call_sheet.csv";a.click();};
+$("dl").onclick=function(){if(!last||!last.length)run();if(!last||!last.length){$("dl").disabled=true;$("dlmsg").textContent="No agents to export.";return;}var cols=Object.keys(last[0]);var csv=[cols.join(",")].concat(last.map(function(r){return cols.map(function(c){var v=String(r[c]);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(",");})).join("\n");var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="call_sheet.csv";a.click();};
 run();
 })();
 </script>
