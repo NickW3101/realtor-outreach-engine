@@ -37,7 +37,7 @@ footer{max-width:1120px;margin:auto;padding:10px 20px 40px;color:var(--mut);font
 <h2>1. Every list version into one verified roster</h2>
 <p class="sub">Two CRM header dialects, an old outreach list and two overlapping MLS closing exports are merged with union-find entity resolution. The numbers below are real pipeline output (<span class="mono">python -m outreach run</span>) on the <b>synthetic</b> sample.</p>
 <div class="funnel" id="funnel"></div>
-<table id="cf"></table>
+<div style="overflow-x:auto"><table id="cf"></table></div>
 <p class="note">Ranking = closings × recency × distance to the community × price fit. Anyone who replied STOP is flagged on every tab and held out of Call First.</p>
 </section>
 
@@ -85,7 +85,7 @@ function run(){
 }
 $("run").onclick=run;
 $("file").onchange=function(e){var f=e.target.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){rows=Engine.parseCSV(rd.result);run();};rd.readAsText(f);};
-$("dl").onclick=function(){if(!last.length)run();var cols=Object.keys(last[0]);var csv=[cols.join(",")].concat(last.map(function(r){return cols.map(function(c){var v=String(r[c]);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(",");})).join("\n");var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="call_sheet.csv";a.click();};
+$("dl").onclick=function(){if(!last||!last.length)run();if(!last||!last.length){$("pstats").innerHTML+="<span><b>No agents to export.</b></span>";return;}var cols=Object.keys(last[0]);var csv=[cols.join(",")].concat(last.map(function(r){return cols.map(function(c){var v=String(r[c]);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(",");})).join("\n");var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="call_sheet.csv";a.click();};
 run();
 })();
 </script>
