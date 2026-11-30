@@ -122,7 +122,10 @@
     return s + ". Most recent: " + address(a.latest) + " at " + money(parseNum(a.latest["Close Price"])) + " in " + when + ".";
   }
   function opener(a, rep, community, offer) {
-    return "Hi " + a.name.split(" ")[0] + ", this is " + rep + " at " + community + ". You brought the buyer to " + address(a.latest) +
+    var first = a.name.split(" ")[0];
+    var repFirst = String(rep || "").trim().split(" ")[0] || "";
+    var hello = (repFirst && first.toLowerCase() === repFirst.toLowerCase()) ? a.name : first;
+    return "Hi " + hello + ", this is " + rep + " at " + community + ". You brought the buyer to " + address(a.latest) +
       " not long ago, so you know this area. " + offer + " Can I send you the short list?";
   }
   var api = { parseCSV: parseCSV, prospect: prospect, why: why, opener: opener, fmtPhone: fmtPhone, address: address };

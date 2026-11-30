@@ -25,7 +25,10 @@ def why(a: BuyerAgent, community: str = "") -> str:
 
 def opener(a: BuyerAgent, rep: str, community: str, offer: str) -> str:
     first = a.name.split()[0]
-    return (f"Hi {first}, this is {rep} at {community}. You brought the buyer to {address(a.latest)} "
+    rep_first = rep.strip().split()[0] if rep.strip() else ""
+    # Skip "Hi Taylor, this is Taylor Brooks" when the rep and the agent share a first name.
+    hello = a.name if rep_first and first.lower() == rep_first.lower() else first
+    return (f"Hi {hello}, this is {rep} at {community}. You brought the buyer to {address(a.latest)} "
             f"not long ago, so you know this area. {offer} Can I send you the short list?")
 
 

@@ -21,6 +21,10 @@ This repository is a public clean-room rebuild. It consolidates scattered Realto
 
 It ships with synthetic data, automated tests, and a browser demo. The original scripts and outputs are withheld because they contain real agents' personal data (see [EVIDENCE.md](EVIDENCE.md)).
 
+## How this was built
+
+Nick wrote the rules, specs, and acceptance tests, and used Claude Code to implement them.
+
 | Stage | What it does | Code |
 |---|---|---|
 | **Ingest** | Loads every list version across CRM header dialects. Blank, test and junk rows are counted and dropped, never silently lost. | `outreach/ingest.py` |
