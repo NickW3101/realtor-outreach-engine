@@ -1,0 +1,11 @@
+
+[project]
+name = "realtor-outreach-engine"
+version = "1.0.0"
+description = "Turn messy Realtor lists and MLS closings into one ranked, compliant call sheet."
+requires-python = ">=3.9"
+dependencies = []
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+

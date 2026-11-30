@@ -1,0 +1,41 @@
+
+"""Call sheet rows whose first sentence is grounded in a real deal the agent already did."""
+from __future__ import annotations
+
+from .mls import BuyerAgent, address, latest_price
+from .normalize import fmt_phone
+
+
+def _money(v) -> str:
+    return f"${v:,.0f}" if v else "an undisclosed price"
+
+
+def why(a: BuyerAgent, community: str = "") -> str:
+    d = a.latest_date
+    bits = f"Closed {a.count} home{'s' if a.count != 1 else ''} in this pull"
+    if a.community and community:
+        bits += f", {a.community} in {community}"
+    if a.cash:
+        bits += f", {a.cash} for cash"
+    if a.investor_signals:
+        bits += f", investor signals: {', '.join(a.investor_signals)}"
+    when = d.strftime("%B %Y") if d else "recently"
+    return bits + f". Most recent: {address(a.latest)} at {_money(latest_price(a))} in {when}."
+
+
+def opener(a: BuyerAgent, rep: str, community: str, offer: str) -> str:
+    first = a.name.split()[0]
+    return (f"Hi {first}, this is {rep} at {community}. You brought the buyer to {address(a.latest)} "
+            f"not long ago, so you know this area. {offer} Can I send you the short list?")
+
+
+def build(agents: list[BuyerAgent], rep: str, community: str, offer: str, limit: int | None = None) -> list[dict]:
+    rows = []
+    for i, a in enumerate(agents[:limit] if limit else agents, start=1):
+        rows.append({
+            "#": i, "Tier": a.tier, "Name": a.name, "Office": a.office, "Phone": fmt_phone(a.phone),
+            "Email": a.email, "Warm list": "yes" if a.warm else "", "Why you are calling": why(a, community),
+            "Talk track / text opener": opener(a, rep, community, offer), "Called?": "", "What happened": "",
+        })
+    return rows
+

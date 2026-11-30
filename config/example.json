@@ -1,0 +1,20 @@
+
+{
+  "title": "Sample Creek: Top Buyer's Agents (synthetic)",
+  "as_of": "2026-11-20",
+  "community": "Sample Creek",
+  "rep": "Taylor Brooks",
+  "offer": "I have move-in-ready homes there now and would love to get your buyers through this weekend.",
+  "price_band": [300000, 400000],
+  "call_first": 25,
+  "contact_sources": [
+    {"name": "CRM export (dialect A)", "path": "data/sample/crm_export_a.csv", "priority": 90},
+    {"name": "CRM export (dialect B)", "path": "data/sample/crm_export_b.csv", "priority": 80},
+    {"name": "Old outreach list", "path": "data/sample/old_outreach_list.csv", "priority": 60}
+  ],
+  "mls_closing_exports": ["data/sample/mls_closings_export_1.csv", "data/sample/mls_closings_export_2.csv"],
+  "sms_replies": "data/sample/sms_replies.csv",
+  "closed_sales": "data/sample/mls_closed_sales.csv",
+  "warm_list": ["Avery Abbott", "Quinn Okafor"]
+}
+

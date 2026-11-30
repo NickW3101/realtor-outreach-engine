@@ -1,0 +1,44 @@
+
+{
+ "load": {
+  "loaded": 242,
+  "dropped_blank": 2,
+  "dropped_test": 2,
+  "dropped_junk": 0,
+  "by_source": {
+   "CRM export (dialect A)": 113,
+   "CRM export (dialect B)": 81,
+   "Old outreach list": 48
+  }
+ },
+ "mls_agents_aggregated": 92,
+ "dedupe": {
+  "records_in": 330,
+  "entities_out": 141,
+  "duplicates_removed": 189,
+  "enriched_emails": 13,
+  "cross_source_email_fills": 18,
+  "multi_phone_groups": 0,
+  "multi_email_groups": 0
+ },
+ "suppressed_stop": 4,
+ "call_first": 25,
+ "needs_info": 31,
+ "reverse_prospecting": {
+  "rows": 179,
+  "unique_closings": 170,
+  "non_mls_excluded": 5,
+  "agents": 68,
+  "financing": {
+   "FHA": 69,
+   "Cash": 16,
+   "Conventional": 59,
+   "VA": 26
+  },
+  "tiers": {
+   "tier_1": 35,
+   "tier_2": 18,
+   "tier_3": 15
+  }
+ }
+}

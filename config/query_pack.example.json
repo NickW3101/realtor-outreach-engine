@@ -1,0 +1,25 @@
+
+{
+  "name": "Closed sales near the community, last 24 months (synthetic example)",
+  "resource": "Property (Residential)",
+  "criteria": {
+    "status": "Closed",
+    "close_date_on_or_after": "2024-11-20",
+    "postal_codes": ["75000"],
+    "school_district": "Sample ISD",
+    "living_area_sqft": [1300, 2300],
+    "bedrooms": [3, 5],
+    "close_price": [300000, 400000],
+    "year_built_min": 2023,
+    "property_sub_type": "Single Family Residence"
+  },
+  "expansion_levers_in_order": ["year_built_min: loosen to 2019, then remove", "add the adjacent ZIP", "school_district: last"],
+  "max_fields": 22,
+  "fields": [
+    "Street Number", "Street Dir Prefix", "Street Name", "Street Suffix", "Street Dir Suffix", "Postal Code",
+    "Subdivision Name", "Close Date", "Close Price", "Living Area", "Bedrooms Total", "Year Built",
+    "Buyer Financing", "Buyer Agent Full Name", "Buyer Agent MLS ID", "Buyer Office Name",
+    "Buyer Agent Direct Phone", "Buyer Agent Email", "Public Remarks", "High School Name"
+  ]
+}
+
