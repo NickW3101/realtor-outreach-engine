@@ -5,6 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Realtor Outreach Engine: live demo</title>
+<link rel="icon" href="data:,">
 <style>
 :root{--ink:#13212c;--mut:#5a6a77;--bg:#f5f7f9;--card:#fff;--line:#dce3e9;--acc:#0b6e4f;--acc2:#0f5fc2;--bad:#b42318}
 *{box-sizing:border-box}body{margin:0;font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg)}
@@ -22,7 +23,7 @@ button,.file{font:inherit;border:0;border-radius:8px;padding:8px 14px;background
 button:disabled{opacity:.5;cursor:not-allowed}
 button.alt,.file{background:#e7edf2;color:var(--ink)}.file input{display:none}
 .chips span{display:inline-block;background:#eef3f7;border-radius:99px;padding:2px 10px;margin:4px 6px 0 0;font-size:12.5px}
-.say{color:#0b3d2e;font-style:italic}.scroll{max-height:560px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.say{color:#0b3d2e;font-style:italic;min-width:260px}#sheet{min-width:760px}#cf{min-width:640px}.scroll{max-height:560px;overflow:auto;border:1px solid var(--line);border-radius:8px}
 .mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}.note{font-size:12.5px;color:var(--mut)}
 footer{max-width:1120px;margin:auto;padding:10px 20px 40px;color:var(--mut);font-size:13px}footer a{color:inherit;text-decoration:underline}
 </style>
@@ -44,7 +45,7 @@ footer{max-width:1120px;margin:auto;padding:10px 20px 40px;color:var(--mut);font
 
 <section>
 <h2>2. Reverse prospecting, live in your browser</h2>
-<p class="sub">Closed sales → deduplicated closings → buyer's agents → tiers. <b>Tier 1</b> means 2+ closings. <b>Tier 2</b> means one-time cash buyers or investor signals in the public remarks. Drop in your own MLS CSV export with the same headers; it never leaves this page.</p>
+<p class="sub">Closed sales → deduplicated closings → buyer's agents → tiers. <b>Tier 1</b> means 2+ closings. <b>Tier 2</b> means one-time cash buyers or investor signals in the public remarks. <b>Tier 3</b> means one closing with no cash or investor signal. <b>★</b> marks an agent already on your warm list. Drop in your own MLS CSV export with the same headers; it never leaves this page.</p>
 <div class="controls">
  <div><div class="note">Community</div><input type="text" id="community"></div>
  <div><div class="note">Your name</div><input type="text" id="rep"></div>
@@ -53,6 +54,7 @@ footer{max-width:1120px;margin:auto;padding:10px 20px 40px;color:var(--mut);font
 <button id="run">Rank agents</button><label class="file">Use my CSV<input type="file" id="file" accept=".csv,text/csv"></label><button class="alt" id="dl">Download call sheet (CSV)</button><span id="dlmsg" class="note" aria-live="polite"></span>
 <div class="chips" id="pstats"></div>
 <div class="scroll"><table id="sheet"></table></div>
+<p class="note">On a phone, the call sheet scrolls sideways inside its box. ★ = already on your warm list.</p>
 </section>
 
 <section>
@@ -72,7 +74,7 @@ function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"
 var st=S.stats, k=[[st.load.loaded+st.mls_agents_aggregated,"rows and MLS aggregates in"],[st.load.dropped_blank+st.load.dropped_test+st.load.dropped_junk,"blank / test / junk rows dropped"],[st.dedupe.duplicates_removed,"duplicates merged"],[st.dedupe.entities_out,"unique agents out"],[st.suppressed_stop,"STOP / Do Not Contact held out"]];
 $("funnel").innerHTML=k.map(function(x){return '<div class="kpi"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>';}).join("");
 var cols=Object.keys(S.callFirst[0]);
-$("cf").innerHTML="<thead><tr><th>#</th>"+cols.map(function(c){return "<th>"+esc(c)+"</th>";}).join("")+"</tr></thead><tbody>"+S.callFirst.map(function(r,i){return "<tr><td>"+(i+1)+"</td>"+cols.map(function(c){return "<td>"+esc(r[c])+"</td>";}).join("")+"</tr>";}).join("")+"</tbody>";
+$("cf").innerHTML="<thead><tr><th>#</th>"+cols.map(function(c){return "<th>"+esc(c)+"</th>";}).join("")+"</tr></thead><tbody>"+S.callFirst.map(function(r,i){return "<tr><td>"+(i+1)+"</td>"+cols.map(function(c){return "<td>"+esc(c==="Score"&&typeof r[c]==="number"?r[c].toFixed(2):r[c])+"</td>";}).join("")+"</tr>";}).join("")+"</tbody>";
 $("forbidden").innerHTML=S.forbidden.map(function(p){return "<span>"+esc(p)+"</span>";}).join("");
 $("community").value=S.config.community;$("rep").value=S.config.rep;$("offer").value=S.config.offer;
 var rows=Engine.parseCSV(S.closedSalesCsv), last=[];
@@ -82,7 +84,7 @@ function run(){
   var t=r.stats.tiers;
   $("pstats").innerHTML=["<span><b>"+r.stats.rows+"</b> rows</span>","<span><b>"+r.stats.unique_closings+"</b> unique closings</span>","<span><b>"+r.stats.non_mls_excluded+"</b> non-MLS excluded</span>","<span><b>"+r.stats.agents+"</b> buyer's agents</span>","<span>Tier 1: <b>"+(t.tier_1||0)+"</b> · Tier 2: <b>"+(t.tier_2||0)+"</b> · Tier 3: <b>"+(t.tier_3||0)+"</b></span>"].join("");
   last=r.agents.map(function(a,i){return {"#":i+1,"Tier":a.tier,"Name":a.name,"Office":a.office,"Phone":Engine.fmtPhone(a.phone),"Email":a.email,"Warm list":a.warm?"yes":"","Why you are calling":Engine.why(a,c),"Talk track / text opener":Engine.opener(a,rep,c,off),"Called?":"","What happened":""};});
-  $("sheet").innerHTML="<thead><tr><th>#</th><th>Tier</th><th>Agent</th><th>Why you are calling</th><th>Talk track / text opener</th></tr></thead><tbody>"+last.map(function(x){return "<tr><td>"+x["#"]+"</td><td><span class='t"+x.Tier+"'>T"+x.Tier+"</span></td><td><b>"+esc(x.Name)+"</b>"+(x["Warm list"]?" ★":"")+"<br><span class='note'>"+esc(x.Office)+"<br>"+esc(x.Phone)+"</span></td><td>"+esc(x["Why you are calling"])+"</td><td class='say'>"+esc(x["Talk track / text opener"])+"</td></tr>";}).join("")+"</tbody>";
+  $("sheet").innerHTML="<thead><tr><th>#</th><th>Tier</th><th>Agent</th><th>Why you are calling</th><th>Talk track / text opener</th></tr></thead><tbody>"+last.map(function(x){return "<tr><td>"+x["#"]+"</td><td><span class='t"+x.Tier+"'>T"+x.Tier+"</span></td><td><b>"+esc(x.Name)+"</b>"+(x["Warm list"]?" <span title='On your warm list' aria-label='On your warm list'>★</span>":"")+"<br><span class='note'>"+esc(x.Office)+"<br>"+esc(x.Phone)+"</span></td><td>"+esc(x["Why you are calling"])+"</td><td class='say'>"+esc(x["Talk track / text opener"])+"</td></tr>";}).join("")+"</tbody>";
   $("dl").disabled=!last||!last.length;
   $("dlmsg").textContent=(!last||!last.length)?"No agents to export.":"";
 }
