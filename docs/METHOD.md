@@ -14,7 +14,7 @@ One query, closed sales only, for the last 24 months:
 | Year built recent (new construction) | focuses on agents already comfortable with new-home buyers |
 | Single-family subtype | removes noise |
 
-The export names 20 explicit fields, not "everything." Confidential remarks, showing instructions, lockbox and alarm data, seller contact details and compensation fields are **excluded by design**, so the pull stays well inside normal MLS use. `outreach/compliance.py` refuses any pack that asks for them.
+The export names 22 explicit fields, not "everything." Confidential remarks, showing instructions, lockbox and alarm data, seller contact details and compensation fields are **excluded by design**, so the pull stays well inside normal MLS use. `outreach/compliance.py` refuses any pack that asks for them.
 
 **Expansion levers, in order:** loosen the year-built floor first (more leads, less targeting), then add the adjacent ZIP, and touch the school district last.
 
