@@ -12,7 +12,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from outreach import pipeline  # noqa: E402
-from outreach.compliance import RESTRICTED_FIELD_LABELS  # noqa: E402
+from outreach.compliance import RESTRICTED_FIELD_LABELS, suppressed_phones  # noqa: E402
+from outreach.ingest import read_rows  # noqa: E402
 
 with tempfile.TemporaryDirectory() as tmp:
     res = pipeline.run(ROOT / "config" / "example.json", tmp)
@@ -23,6 +24,7 @@ data = {
     "callFirst": [{k: r[k] for k in ("First Name", "Last Name", "Brokerage", "Buyer Closings", "Most Recent Closing", "Avg Miles", "Score")}
                   for r in res["call_first"][:10]],
     "stopCount": res["stats"]["suppressed_stop"],
+    "stopPhones": sorted(suppressed_phones(read_rows(ROOT / cfg["sms_replies"]))),
     "config": {k: cfg[k] for k in ("community", "rep", "offer", "warm_list")},
     "forbidden": RESTRICTED_FIELD_LABELS,
 }

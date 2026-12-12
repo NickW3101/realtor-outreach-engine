@@ -40,6 +40,25 @@ def test_opener_is_grounded_in_the_agents_latest_closing():
     assert "Closed 2 homes" in w and "2 in Sample Creek" in w and "July 2026" in w and "$350,000" in w
 
 
+def test_missing_agent_column_fails_loudly():
+    import pytest
+    with pytest.raises(ValueError, match="Buyer Agent Full Name"):
+        prospect([{"Agent": "Kai Barlow", "Close Date": "05/01/2026"}])
+
+
+def test_negated_remarks_are_not_investor_signals():
+    rows = [sale("Nia Pruitt", "11/01/2026", "1700", remarks="No rentals or investors allowed in this community")]
+    agents, _ = prospect(rows)
+    assert agents[0].investor_signals == [] and agents[0].tier == 3
+
+
+def test_why_without_a_close_date_has_no_dangling_in_recently():
+    rows = [sale("Nia Pruitt", "", "1700")]
+    agents, _ = prospect(rows)
+    w = why(agents[0], "Sample Creek")
+    assert "recently" not in w and w.endswith(".")
+
+
 def test_callsheet_rows_have_tracking_columns():
     agents, _ = prospect(ROWS)
     rows = build(agents, "Taylor Brooks", "Sample Creek", "Homes are ready now.", limit=2)

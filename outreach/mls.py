@@ -6,7 +6,7 @@ prices, are sitting in the MLS. This module finds them, ranks them honestly
 and tiers them:
 
 * closings are deduplicated on (street address, close date, buyer's agent)
-* agents are ranked by closing count, then most recent close
+* agents are tiered first, then ranked by closing count, then most recent close
 * cash purchases come from the Buyer Financing field
 * investor or landlord signals come from *public* remarks keywords
 * Tier 1: 2+ closings. Tier 2: one-time cash buyers or investor signals.
@@ -15,6 +15,7 @@ and tiers them:
 """
 from __future__ import annotations
 
+import re
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 
@@ -22,6 +23,21 @@ from .normalize import clean, parse_date, parse_num, phone_digits, norm_email, s
 
 INVESTOR_KEYWORDS = ("tenant", "leased", "investor", "cash only", "bank owned", "foreclos", "probate",
                      "as-is", "as is", "rental")
+
+_NEGATED = re.compile(r"\b(no|not|never)\b[^.;]{0,30}$")
+
+
+def _signal_present(remarks: str, keyword: str) -> bool:
+    """True when the keyword occurs at least once without a negation in front
+    of it ("No rentals or investors allowed" is not an investor signal)."""
+    start = 0
+    while True:
+        i = remarks.find(keyword, start)
+        if i < 0:
+            return False
+        if not _NEGATED.search(remarks[max(0, i - 30):i]):
+            return True
+        start = i + len(keyword)
 
 
 def address(r: dict) -> str:
@@ -66,6 +82,9 @@ class ProspectStats:
 
 
 def prospect(rows: list[dict], community: str = "", warm_list: list[str] | None = None) -> tuple[list[BuyerAgent], ProspectStats]:
+    if rows and not any("Buyer Agent Full Name" in r for r in rows):
+        raise ValueError("Missing required column: 'Buyer Agent Full Name'. "
+                         "Export the closed-sales list with the same headers as the sample file.")
     st = ProspectStats(rows=len(rows))
     seen, uniq = set(), []
     for r in rows:
@@ -94,7 +113,8 @@ def prospect(rows: list[dict], community: str = "", warm_list: list[str] | None 
         if community and community.lower() in clean(r.get("Subdivision Name")).lower():
             a.community += 1
         remarks = clean(r.get("Public Remarks")).lower()
-        a.investor_signals.extend(k for k in INVESTOR_KEYWORDS if k in remarks and k not in a.investor_signals)
+        a.investor_signals.extend(k for k in INVESTOR_KEYWORDS
+                                  if _signal_present(remarks, k) and k not in a.investor_signals)
 
     for a in agents.values():
         a.warm = a.name.lower() in warm

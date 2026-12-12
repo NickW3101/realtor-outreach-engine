@@ -1,7 +1,7 @@
 
 # The reverse-prospecting method
 
-> **Evidence tier: METHOD, SANITIZED.** This is written from the production query pack and ranking scripts (November 2026). Community names, the real ZIP and school district, prices tied to a current employer's community, and every agent's data are removed. `config/query_pack.example.json` is a synthetic instance.
+> **Evidence tier: METHOD, SANITIZED.** This is written from the production query pack and ranking scripts (November 2026). Community names, the real ZIP and school district, prices tied to a former employer's community, and every agent's data are removed. `config/query_pack.example.json` is a synthetic instance.
 
 ## 1. Pull narrowly, and only the fields you need
 One query, closed sales only, for the last 24 months:
@@ -14,7 +14,7 @@ One query, closed sales only, for the last 24 months:
 | Year built recent (new construction) | focuses on agents already comfortable with new-home buyers |
 | Single-family subtype | removes noise |
 
-The export names 22 explicit fields, not "everything." Confidential remarks, showing instructions, lockbox and alarm data, seller contact details and compensation fields are **excluded by design**, so the pull stays well inside normal MLS use. `outreach/compliance.py` refuses any pack that asks for them.
+The production export names 22 explicit fields, not "everything" (the example pack in `config/` lists 20 of them). Confidential remarks, showing instructions, lockbox and alarm data, seller contact details and compensation fields are **excluded by design**, so the pull stays well inside normal MLS use. `outreach/compliance.py` refuses any pack that asks for them.
 
 **Expansion levers, in order:** loosen the year-built floor first (more leads, less targeting), then add the adjacent ZIP, and touch the school district last.
 
@@ -23,7 +23,7 @@ The export names 22 explicit fields, not "everything." Confidential remarks, sho
 ## 2. Rank honestly
 - Deduplicate closings on (street address, close date, buyer's agent). MLS exports repeat rows.
 - Exclude non-MLS agents.
-- Rank by closing count, then most recent close.
+- Tier first, then rank by closing count, then most recent close.
 - Count cash purchases from the financing field, and read investor and landlord signals (tenant, leased, cash only, bank owned, foreclosure, probate, as-is) from **public** remarks only.
 - **Tier 1**: 2+ closings. **Tier 2**: one-time cash buyers or investor signals. **Tier 3**: the rest, kept for when the list runs dry.
 - Cross-mark agents already on a warm list so nobody gets a cold call twice.

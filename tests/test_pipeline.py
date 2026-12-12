@@ -32,6 +32,23 @@ def test_stop_is_carried_everywhere_and_held_out_of_call_first(result):
     assert not stopped & {(r["First Name"], r["Last Name"]) for r in res["call_first"]}
 
 
+def test_crm_do_not_contact_status_suppresses(tmp_path):
+    import json as _json
+    src = tmp_path / "crm.csv"
+    src.write_text("First Name,Last Name,Email,Mobile Phone Number,Company Name,TREC License Number,Lead Status\n"
+                   "Dana,Reeves,dana@example.com,214-555-0199,Lakeside Realty,,Do Not Contact\n"
+                   "Kai,Barlow,kai@example.com,214-555-0110,Lakeside Realty,,Active\n", encoding="utf-8")
+    cfg = {"title": "t", "as_of": "2026-11-20",
+           "contact_sources": [{"name": "crm", "path": "crm.csv", "priority": 90}]}
+    cfgp = tmp_path / "cfg" / "example.json"
+    cfgp.parent.mkdir()
+    cfgp.write_text(_json.dumps(cfg), encoding="utf-8")
+    res = pipeline.run(cfgp, tmp_path / "out")
+    by = {a.first: a for a in res["agents"]}
+    assert by["Dana"].do_not_contact and not by["Kai"].do_not_contact
+    assert res["stats"]["suppressed_dnc"] == 1
+
+
 def test_blank_and_test_rows_are_counted_not_lost(result):
     load = result[0]["stats"]["load"]
     assert load["dropped_blank"] == 2 and load["dropped_test"] == 2
