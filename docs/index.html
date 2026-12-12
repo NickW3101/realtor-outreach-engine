@@ -40,7 +40,7 @@ footer{max-width:1120px;margin:auto;padding:10px 20px 40px;color:var(--mut);font
 <p class="sub">Two CRM header dialects, an old outreach list and two overlapping MLS closing exports are merged with union-find entity resolution. The numbers below are real pipeline output (<span class="mono">python -m outreach run</span>) on the <b>synthetic</b> sample.</p>
 <div class="funnel" id="funnel"></div>
 <div style="overflow-x:auto"><table id="cf"></table></div>
-<p class="note">Ranking = closings × recency × distance to the community × price fit. Anyone who replied STOP is flagged on every tab and held out of Call First.</p>
+<p class="note">Ranking = log-scaled closings × recency × distance to the community × price fit. Anyone who replied STOP is flagged on every tab and held out of Call First.</p>
 </section>
 
 <section>
@@ -80,16 +80,23 @@ $("community").value=S.config.community;$("rep").value=S.config.rep;$("offer").v
 var rows=Engine.parseCSV(S.closedSalesCsv), last=[];
 function run(){
   var c=$("community").value,rep=$("rep").value,off=$("offer").value;
-  var r=Engine.prospect(rows,c,S.config.warm_list);
-  var t=r.stats.tiers;
-  $("pstats").innerHTML=["<span><b>"+r.stats.rows+"</b> rows</span>","<span><b>"+r.stats.unique_closings+"</b> unique closings</span>","<span><b>"+r.stats.non_mls_excluded+"</b> non-MLS excluded</span>","<span><b>"+r.stats.agents+"</b> buyer's agents</span>","<span>Tier 1: <b>"+(t.tier_1||0)+"</b> · Tier 2: <b>"+(t.tier_2||0)+"</b> · Tier 3: <b>"+(t.tier_3||0)+"</b></span>"].join("");
-  last=r.agents.map(function(a,i){return {"#":i+1,"Tier":a.tier,"Name":a.name,"Office":a.office,"Phone":Engine.fmtPhone(a.phone),"Email":a.email,"Warm list":a.warm?"yes":"","Why you are calling":Engine.why(a,c),"Talk track / text opener":Engine.opener(a,rep,c,off),"Called?":"","What happened":""};});
+  var r;
+  try{ r=Engine.prospect(rows,c,S.config.warm_list); }
+  catch(e){ $("pstats").innerHTML="<span>"+esc(e.message)+"</span>"; $("sheet").innerHTML=""; last=[]; $("dl").disabled=true; $("dlmsg").textContent="Fix the CSV and try again."; return; }
+  var stop={}; (S.stopPhones||[]).forEach(function(p){stop[p]=1;});
+  var kept=r.agents.filter(function(a){return !stop[a.phone];});
+  var held=r.agents.length-kept.length;
+  var t={}; kept.forEach(function(a){var k="tier_"+a.tier;t[k]=(t[k]||0)+1;});
+  var chips=["<span><b>"+r.stats.rows+"</b> rows</span>","<span><b>"+r.stats.unique_closings+"</b> unique closings</span>","<span><b>"+r.stats.non_mls_excluded+"</b> non-MLS excluded</span>","<span><b>"+kept.length+"</b> buyer's agents</span>","<span>Tier 1: <b>"+(t.tier_1||0)+"</b> · Tier 2: <b>"+(t.tier_2||0)+"</b> · Tier 3: <b>"+(t.tier_3||0)+"</b></span>"];
+  if(held) chips.push("<span><b>"+held+"</b> STOP opt-outs held out</span>");
+  $("pstats").innerHTML=chips.join("");
+  last=kept.map(function(a,i){return {"#":i+1,"Tier":a.tier,"Name":a.name,"Office":a.office,"Phone":Engine.fmtPhone(a.phone),"Email":a.email,"Warm list":a.warm?"yes":"","Why you are calling":Engine.why(a,c),"Talk track / text opener":Engine.opener(a,rep,c,off),"Called?":"","What happened":""};});
   $("sheet").innerHTML="<thead><tr><th>#</th><th>Tier</th><th>Agent</th><th>Why you are calling</th><th>Talk track / text opener</th></tr></thead><tbody>"+last.map(function(x){return "<tr><td>"+x["#"]+"</td><td><span class='t"+x.Tier+"'>T"+x.Tier+"</span></td><td><b>"+esc(x.Name)+"</b>"+(x["Warm list"]?" <span title='On your warm list' aria-label='On your warm list'>★</span>":"")+"<br><span class='note'>"+esc(x.Office)+"<br>"+esc(x.Phone)+"</span></td><td>"+esc(x["Why you are calling"])+"</td><td class='say'>"+esc(x["Talk track / text opener"])+"</td></tr>";}).join("")+"</tbody>";
   $("dl").disabled=!last||!last.length;
   $("dlmsg").textContent=(!last||!last.length)?"No agents to export.":"";
 }
 $("run").onclick=run;
-$("file").onchange=function(e){var f=e.target.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){rows=Engine.parseCSV(rd.result);run();};rd.readAsText(f);};
+$("file").onchange=function(e){var f=e.target.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){rows=Engine.parseCSV(rd.result);run();};rd.onerror=function(){$("dlmsg").textContent="Could not read that file.";};rd.readAsText(f);};
 $("dl").onclick=function(){if(!last||!last.length)run();if(!last||!last.length){$("dl").disabled=true;$("dlmsg").textContent="No agents to export.";return;}var cols=Object.keys(last[0]);var csv=[cols.join(",")].concat(last.map(function(r){return cols.map(function(c){var v=String(r[c]);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(",");})).join("\n");var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="call_sheet.csv";a.click();};
 run();
 })();

@@ -11,7 +11,7 @@ from . import callsheet, compliance, mls, report, score
 from .aggregate import load_mls_exports
 from .dedupe import resolve
 from .ingest import LoadStats, load_contacts, read_rows
-from .normalize import fmt_phone
+from .normalize import fmt_phone, phone_digits
 
 
 def _p(base: Path, rel: str) -> Path:
@@ -39,10 +39,18 @@ def run(config_path: str | Path, out_dir: str | Path) -> dict:
     # 2. resolve entities
     agents, ds = resolve(records)
 
-    # 3. suppression is a data property
+    # 3. suppression is a data property: SMS opt-outs plus any CRM record whose
+    # Lead Status says Do Not Contact
     stop = compliance.suppressed_phones(read_rows(_p(base, cfg["sms_replies"]))) if cfg.get("sms_replies") else set()
+    dnc = set()
+    for r in records:
+        st = (r.status or "").strip().lower()
+        if "do not contact" in st or st in ("dnc", "do-not-contact"):
+            p = phone_digits(r.phone)
+            if p:
+                dnc.add(p)
     for a in agents:
-        a.do_not_contact = a.phone in stop
+        a.do_not_contact = a.phone in stop or a.phone in dnc
         avg_price = (a.volume / a.closings) if a.volume and a.closings else None
         a.score = score.score(a.closings, a.last_close, a.avg_miles, avg_price, sc)
     agents.sort(key=lambda a: (-a.score, -(a.closings or 0), a.last, a.first))
@@ -81,6 +89,7 @@ def run(config_path: str | Path, out_dir: str | Path) -> dict:
     stats = {
         "load": asdict(ls), "mls_agents_aggregated": len(mls_records), "dedupe": asdict(ds),
         "suppressed_stop": sum(a.do_not_contact for a in agents),
+        "suppressed_dnc": sum(1 for a in agents if a.phone in dnc and a.phone not in stop),
         "call_first": len(call_first), "needs_info": len(needs_info),
         "reverse_prospecting": asdict(ps) if ps else None,
     }

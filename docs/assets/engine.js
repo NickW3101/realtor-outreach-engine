@@ -68,7 +68,18 @@
     return best;
   }
 
+  function signalPresent(rem, k) {
+    var start = 0;
+    while (true) {
+      var i = rem.indexOf(k, start);
+      if (i < 0) return false;
+      if (!/\b(no|not|never)\b[^.;]{0,30}$/.test(rem.slice(Math.max(0, i - 30), i))) return true;
+      start = i + k.length;
+    }
+  }
   function prospect(rows, community, warmList) {
+    if (rows.length && !rows.some(function (r) { return "Buyer Agent Full Name" in r; }))
+      throw new Error("Missing required column: 'Buyer Agent Full Name'. Export the closed-sales list with the same headers as the sample file.");
     var st = { rows: rows.length, unique_closings: 0, non_mls_excluded: 0, agents: 0, tiers: {} };
     var seen = {}, uniq = [];
     rows.forEach(function (r) {
@@ -89,7 +100,7 @@
       if (clean(r["Buyer Financing"]).toLowerCase().indexOf("cash") >= 0) a.cash++;
       if (community && clean(r["Subdivision Name"]).toLowerCase().indexOf(community.toLowerCase()) >= 0) a.community++;
       var rem = clean(r["Public Remarks"]).toLowerCase();
-      INVESTOR.forEach(function (k) { if (rem.indexOf(k) >= 0 && a.investor_signals.indexOf(k) < 0) a.investor_signals.push(k); });
+      INVESTOR.forEach(function (k) { if (signalPresent(rem, k) && a.investor_signals.indexOf(k) < 0) a.investor_signals.push(k); });
     });
     var list = order.map(function (k) {
       var a = agents[k], l = latest(a);
@@ -118,8 +129,9 @@
     if (a.community && community) s += ", " + a.community + " in " + community;
     if (a.cash) s += ", " + a.cash + " for cash";
     if (a.investor_signals.length) s += ", investor signals: " + a.investor_signals.join(", ");
-    var when = a.latestDate ? MONTHS[a.latestDate.getUTCMonth()] + " " + a.latestDate.getUTCFullYear() : "recently";
-    return s + ". Most recent: " + address(a.latest) + " at " + money(parseNum(a.latest["Close Price"])) + " in " + when + ".";
+    var tail = " at " + money(parseNum(a.latest["Close Price"]));
+    if (a.latestDate) tail += " in " + MONTHS[a.latestDate.getUTCMonth()] + " " + a.latestDate.getUTCFullYear();
+    return s + ". Most recent: " + address(a.latest) + tail + ".";
   }
   function opener(a, rep, community, offer) {
     var first = a.name.split(" ")[0];

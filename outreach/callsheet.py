@@ -19,8 +19,10 @@ def why(a: BuyerAgent, community: str = "") -> str:
         bits += f", {a.cash} for cash"
     if a.investor_signals:
         bits += f", investor signals: {', '.join(a.investor_signals)}"
-    when = d.strftime("%B %Y") if d else "recently"
-    return bits + f". Most recent: {address(a.latest)} at {_money(latest_price(a))} in {when}."
+    tail = f" at {_money(latest_price(a))}"
+    if d:
+        tail += f" in {d.strftime('%B %Y')}"
+    return bits + f". Most recent: {address(a.latest)}{tail}."
 
 
 def opener(a: BuyerAgent, rep: str, community: str, offer: str) -> str:
