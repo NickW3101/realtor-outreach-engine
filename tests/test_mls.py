@@ -31,6 +31,15 @@ def test_dedupe_tiers_and_signals():
     assert [a.name for a in agents] == ["Kai Barlow", "Wren Holloway", "Sage Iverson", "Logan Marquez"]
 
 
+def test_names_that_start_with_non_are_not_excluded():
+    rows = [sale("Nona Delgado", "11/01/2026", "1700"),
+            sale("Non Member", "11/02/2026", "1701"),
+            sale("Non-MLS Agent", "11/03/2026", "1702")]
+    agents, st = prospect(rows, community="Sample Creek")
+    assert [a.name for a in agents] == ["Nona Delgado"]
+    assert st.non_mls_excluded == 2
+
+
 def test_opener_is_grounded_in_the_agents_latest_closing():
     agents, _ = prospect(ROWS, community="Sample Creek")
     kai = agents[0]

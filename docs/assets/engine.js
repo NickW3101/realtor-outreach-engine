@@ -91,7 +91,7 @@
     var agents = {}, order = [];
     uniq.forEach(function (r) {
       var raw = clean(r["Buyer Agent Full Name"]);
-      if (!raw || raw.toLowerCase().indexOf("non") === 0) { st.non_mls_excluded++; return; }
+      if (!raw || /^non[-\s](mls|member)\b/.test(raw.toLowerCase())) { st.non_mls_excluded++; return; }
       var name = raw.split(" ").filter(Boolean).map(smartCase).join(" "), key = name.toLowerCase();
       if (!agents[key]) { agents[key] = { name: name, office: clean(r["Buyer Office Name"]), phone: phoneDigits(r["Buyer Agent Direct Phone"]),
         email: normEmail(r["Buyer Agent Email"]), closings: [], cash: 0, community: 0, investor_signals: [], warm: false, tier: 3 }; order.push(key); }

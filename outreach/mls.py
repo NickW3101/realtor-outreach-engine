@@ -26,6 +26,11 @@ INVESTOR_KEYWORDS = ("tenant", "leased", "investor", "cash only", "bank owned", 
 
 _NEGATED = re.compile(r"\b(no|not|never)\b[^.;]{0,30}$")
 
+# Export labels for rows with no individual agent ("Non-MLS", "Non Member",
+# "Non-MLS Agent"). Matched as labels, never as a name prefix, so a real
+# agent named e.g. "Nona" is kept.
+_NON_AGENT_LABEL = re.compile(r"non[-\s](mls|member)\b")
+
 
 def _signal_present(remarks: str, keyword: str) -> bool:
     """True when the keyword occurs at least once without a negation in front
@@ -100,7 +105,7 @@ def prospect(rows: list[dict], community: str = "", warm_list: list[str] | None 
     agents: dict[str, BuyerAgent] = {}
     for r in uniq:
         raw = clean(r.get("Buyer Agent Full Name"))
-        if not raw or raw.lower().startswith("non"):  # "Non-MLS", "Non Member"
+        if not raw or _NON_AGENT_LABEL.match(raw.lower()):
             st.non_mls_excluded += 1
             continue
         name = " ".join(smart_case(p) for p in raw.split())
