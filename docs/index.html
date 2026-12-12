@@ -51,7 +51,7 @@ footer{max-width:1120px;margin:auto;padding:10px 20px 40px;color:var(--mut);font
  <div><div class="note">Your name</div><input type="text" id="rep"></div>
  <div><div class="note">Offer line</div><textarea id="offer" rows="2"></textarea></div>
 </div>
-<button id="run">Rank agents</button><label class="file">Use my CSV<input type="file" id="file" accept=".csv,text/csv"></label><button class="alt" id="dl">Download call sheet (CSV)</button><span id="dlmsg" class="note" aria-live="polite"></span>
+<button id="run">Rank agents</button><label class="file" tabindex="0" role="button" aria-label="Use my CSV file">Use my CSV<input type="file" id="file" accept=".csv,text/csv"></label><button class="alt" id="dl">Download call sheet (CSV)</button><span id="dlmsg" class="note" aria-live="polite"></span>
 <div class="chips" id="pstats"></div>
 <div class="scroll"><table id="sheet"></table></div>
 <p class="note">On a phone, the call sheet scrolls sideways inside its box. ★ = already on your warm list.</p>
@@ -79,7 +79,8 @@ $("forbidden").innerHTML=S.forbidden.map(function(p){return "<span>"+esc(p)+"</s
 $("community").value=S.config.community;$("rep").value=S.config.rep;$("offer").value=S.config.offer;(function(t){t.style.height="auto";t.style.height=(t.scrollHeight+2)+"px";})($("offer"));
 var rows=Engine.parseCSV(S.closedSalesCsv), last=[];
 function run(){
-  var c=$("community").value,rep=$("rep").value,off=$("offer").value;
+  var c=$("community").value.trim(),rep=$("rep").value,off=$("offer").value;
+  if(!c){ $("pstats").innerHTML="<span>Enter a community name first: the ranking, the why lines, and the openers are all built around it.</span>"; $("sheet").innerHTML=""; last=[]; $("dl").disabled=true; $("dlmsg").textContent=""; return; }
   var r;
   try{ r=Engine.prospect(rows,c,S.config.warm_list); }
   catch(e){ $("pstats").innerHTML="<span>"+esc(e.message)+"</span>"; $("sheet").innerHTML=""; last=[]; $("dl").disabled=true; $("dlmsg").textContent="Fix the CSV and try again."; return; }
@@ -96,6 +97,7 @@ function run(){
   $("dlmsg").textContent=(!last||!last.length)?"No agents to export.":"";
 }
 $("run").onclick=run;
+document.querySelector(".file").addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();$("file").click();}});
 $("file").onchange=function(e){var f=e.target.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){rows=Engine.parseCSV(rd.result);run();};rd.onerror=function(){$("dlmsg").textContent="Could not read that file.";};rd.readAsText(f);};
 $("dl").onclick=function(){if(!last||!last.length)run();if(!last||!last.length){$("dl").disabled=true;$("dlmsg").textContent="No agents to export.";return;}var cols=Object.keys(last[0]);var csv=[cols.join(",")].concat(last.map(function(r){return cols.map(function(c){var v=String(r[c]);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(",");})).join("\n");var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="call_sheet.csv";a.click();};
 run();

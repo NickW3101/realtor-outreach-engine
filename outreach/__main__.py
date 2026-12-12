@@ -46,7 +46,7 @@ def main(argv=None) -> int:
             n = row["Buyer Closings"]
             print(f"  {row['Score']:>6}  {name:<20} {row['Brokerage'][:36]:<36} {n} closing{'s' if n != 1 else ''}")
         if res["sheet"]:
-            print("\nOPENER #1:", res["sheet"][0]["Talk track / text opener"])
+            print("\nOPENER #1 (top of the reverse-prospecting call sheet):", res["sheet"][0]["Talk track / text opener"])
         print(f"\nwrote {a.out}/report.html and CSV tabs")
         return 0
     if a.cmd == "prospect":
