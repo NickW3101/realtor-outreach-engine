@@ -2,9 +2,9 @@
 
 **Turn scattered Realtor lists and raw MLS closings into one ranked, compliant call sheet with duplicates removed. Open each call with a deal that agent already closed.**
 
-[**Browser demo**](https://nickw3101.github.io/realtor-outreach-engine/) (runs in your browser. Your CSV stays on the page) · `python -m outreach run` (no install, standard library only) · 39 tests
+[**Browser demo**](https://nickw3101.github.io/realtor-outreach-engine/) (runs in your browser. Your CSV stays on the page) · `python -m outreach run` (no install, standard library only) · 41 tests
 
-![License: MIT](https://img.shields.io/badge/License-MIT-green.svg) ![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-blue.svg) ![Tests: 39 passing](https://img.shields.io/badge/Tests-39%20passing-brightgreen.svg) [![Browser demo](https://img.shields.io/badge/Browser%20demo-live-orange.svg)](https://nickw3101.github.io/realtor-outreach-engine/)
+![License: MIT](https://img.shields.io/badge/License-MIT-green.svg) ![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-blue.svg) ![Tests: 41 passing](https://img.shields.io/badge/Tests-41%20passing-brightgreen.svg) [![Browser demo](https://img.shields.io/badge/Browser%20demo-live-orange.svg)](https://nickw3101.github.io/realtor-outreach-engine/)
 
 **Contents:** [The problem](#the-problem) · [What I built](#what-i-built) · [The business result](#the-business-result) · [Architecture](#architecture) · [Quick start](#quick-start) · [Design decisions](#design-decisions)
 
@@ -43,7 +43,7 @@ The tests confirm the synthetic roster comes back with exactly 141 agents. That 
 
 - I wrote the rules, specs, and acceptance tests first, and directed Claude Code to implement them.
 - A JS/Python parity gate runs the browser demo's engine and this package against the same fixtures, so the demo cannot drift from the code.
-- I review every change against the source of truth before it ships; the suite (39 tests) includes a publish gate.
+- I review every change against the source of truth before it ships; the suite (41 tests) includes a publish gate.
 
 ## The business result
 
@@ -101,7 +101,7 @@ python -m outreach prospect --closings data/sample/mls_closed_sales.csv --commun
 python -m outreach validate-query config/query_pack.example.json
 python -m outreach synth                                 # regenerate the synthetic data (deterministic)
 
-pip install pytest && pytest -q                          # 39 tests, including JS/Python parity and a publish gate
+pip install pytest && pytest -q                          # 41 tests, including JS/Python parity and a publish gate
 ```
 
 Open `docs/index.html` for the interactive demo, or drop in your own MLS CSV export with the same headers.
